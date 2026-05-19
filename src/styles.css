@@ -69,6 +69,10 @@ textarea:focus {
   box-shadow: 0 0 0 2px rgba(200, 168, 75, 0.08);
 }
 
+input[type='color'] {
+  cursor: pointer;
+}
+
 input[type='date']::-webkit-calendar-picker-indicator {
   filter: invert(0.3);
   cursor: pointer;
@@ -86,6 +90,14 @@ input[type='date']::-webkit-calendar-picker-indicator {
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-color, rgba(255, 255, 255, 0.1));
   border-radius: 2px;
+}
+
+/* ─── Theme transitions ────────────────────────────────────────────────────── */
+
+div, header, nav, main, section, aside, article, span, p, h1, h2, h3, h4, h5 {
+  transition-property: color, border-color, background-color, box-shadow;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
 }
 
 /* ─── Microanimations ──────────────────────────────────────────────────────── */
@@ -145,7 +157,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
 /* ─── Button interactions ─────────────────────────────────────────────────── */
 
 button {
-  transition: transform 0.1s ease, opacity 0.15s ease;
+  transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 button:hover {

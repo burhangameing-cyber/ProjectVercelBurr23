@@ -89,9 +89,11 @@ interface WeaknessRatings {
   endurance: number
 }
 interface AppSettings {
-  theme: 'dark' | 'amoled' | 'white' | 'glass' | 'blackgold'
+  theme: 'dark' | 'amoled' | 'white' | 'glass' | 'blackgold' | 'neon' | 'matte' | 'bluetech' | 'retro' | 'gradient'
   animations: boolean
   glassmorphism: boolean
+  gradients: boolean
+  customAccent: string
   widgets: {
     todayHero: boolean
     heatmap: boolean
@@ -233,6 +235,101 @@ const THEMES: Record<ThemeName, ThemeConfig> = {
     red: '#e05252',
     blue: '#5b8dee',
   },
+  neon: {
+    bg: '#050508',
+    surface: 'rgba(0,245,255,0.05)',
+    surfaceAlt: 'rgba(0,245,255,0.025)',
+    border: 'rgba(0,245,255,0.14)',
+    text: '#e0faff',
+    textSec: '#7accd8',
+    textMuted: '#3a7a88',
+    textDim: '#1a3a44',
+    accent: '#00f5ff',
+    headerBg: 'rgba(5,5,8,0.96)',
+    glass: false,
+    inputBg: 'rgba(0,245,255,0.05)',
+    inputBorder: 'rgba(0,245,255,0.16)',
+    placeholder: '#1a3a44',
+    green: '#39ff14',
+    red: '#ff073a',
+    blue: '#9b5de5',
+  },
+  matte: {
+    bg: '#111113',
+    surface: 'rgba(255,71,87,0.05)',
+    surfaceAlt: 'rgba(255,71,87,0.025)',
+    border: 'rgba(255,255,255,0.07)',
+    text: '#f2f0ef',
+    textSec: '#8a8886',
+    textMuted: '#555452',
+    textDim: '#333230',
+    accent: '#ff4757',
+    headerBg: 'rgba(17,17,19,0.96)',
+    glass: false,
+    inputBg: 'rgba(255,255,255,0.05)',
+    inputBorder: 'rgba(255,255,255,0.1)',
+    placeholder: '#333230',
+    green: '#2ed573',
+    red: '#ff4757',
+    blue: '#1e90ff',
+  },
+  bluetech: {
+    bg: '#040d1e',
+    surface: 'rgba(78,168,222,0.06)',
+    surfaceAlt: 'rgba(78,168,222,0.03)',
+    border: 'rgba(78,168,222,0.13)',
+    text: '#daeeff',
+    textSec: '#6a9bb8',
+    textMuted: '#344d60',
+    textDim: '#1a2d3d',
+    accent: '#4ea8de',
+    headerBg: 'rgba(4,13,30,0.97)',
+    glass: false,
+    inputBg: 'rgba(78,168,222,0.06)',
+    inputBorder: 'rgba(78,168,222,0.15)',
+    placeholder: '#1a2d3d',
+    green: '#52b788',
+    red: '#e05252',
+    blue: '#4ea8de',
+  },
+  retro: {
+    bg: '#0a0f0a',
+    surface: 'rgba(57,255,20,0.05)',
+    surfaceAlt: 'rgba(57,255,20,0.025)',
+    border: 'rgba(57,255,20,0.14)',
+    text: '#c8f0c0',
+    textSec: '#6aaa60',
+    textMuted: '#3a6030',
+    textDim: '#1a3010',
+    accent: '#39ff14',
+    headerBg: 'rgba(10,15,10,0.97)',
+    glass: false,
+    inputBg: 'rgba(57,255,20,0.05)',
+    inputBorder: 'rgba(57,255,20,0.14)',
+    placeholder: '#1a3010',
+    green: '#39ff14',
+    red: '#ff3333',
+    blue: '#00c8ff',
+  },
+  gradient: {
+    bg: 'linear-gradient(135deg, #1a0533 0%, #0d1b2a 50%, #0a1628 100%)',
+    surface: 'rgba(167,139,250,0.08)',
+    surfaceAlt: 'rgba(167,139,250,0.04)',
+    border: 'rgba(167,139,250,0.15)',
+    text: '#f0edff',
+    textSec: '#9d8fd0',
+    textMuted: '#5a5090',
+    textDim: '#2a2050',
+    accent: '#a78bfa',
+    headerBg: 'rgba(26,5,51,0.88)',
+    glass: true,
+    inputBg: 'rgba(167,139,250,0.08)',
+    inputBorder: 'rgba(167,139,250,0.2)',
+    placeholder: '#2a2050',
+    green: '#34d399',
+    red: '#f87171',
+    blue: '#60a5fa',
+  },
 }
 
 const THEME_LABELS: Record<ThemeName, string> = {
@@ -241,6 +338,11 @@ const THEME_LABELS: Record<ThemeName, string> = {
   white: 'Minimal White',
   glass: 'Glassmorphism',
   blackgold: 'Black · Gold',
+  neon: 'Neon Cyber',
+  matte: 'Matte Fitness',
+  bluetech: 'Blue Tech',
+  retro: 'Retro Pixel',
+  gradient: 'Gradient Premium',
 }
 
 const BADGE_DEFS: {
@@ -676,6 +778,8 @@ function Dashboard() {
       theme: 'dark' as ThemeName,
       animations: true,
       glassmorphism: false,
+      gradients: true,
+      customAccent: '',
       widgets: {
         todayHero: true,
         heatmap: true,
@@ -718,10 +822,20 @@ function Dashboard() {
 
   const wk = weekKey()
   const todayI = todayIdx()
-  const T = THEMES[settings.theme]
+  const baseT = THEMES[settings.theme]
+  const T = settings.customAccent ? { ...baseT, accent: settings.customAccent } : baseT
   const anim = settings.animations
-  const CS = (extra?: React.CSSProperties) =>
-    cardSt(T, settings.glassmorphism, extra)
+  const grad = settings.gradients
+  const CS = (extra?: React.CSSProperties) => {
+    const base = cardSt(T, settings.glassmorphism, extra)
+    if (grad) {
+      return {
+        ...base,
+        background: `linear-gradient(160deg, ${T.surface} 0%, ${T.surfaceAlt} 100%)`,
+      }
+    }
+    return base
+  }
   const IS = () => inputSt(T)
   const LS = () => labelSt(T)
 
@@ -745,8 +859,9 @@ function Dashboard() {
     root.setProperty('--text-secondary', T.textSec)
     root.setProperty('--border', T.border)
     root.setProperty('--accent', T.accent)
-    document.body.style.background = bgFlat
-  }, [settings.theme, T])
+    document.body.style.background = T.bg
+    document.body.style.transition = anim ? 'background 0.5s ease' : 'none'
+  }, [settings.theme, settings.customAccent, T, anim])
 
   // Check achievements
   useEffect(() => {
@@ -984,7 +1099,7 @@ function Dashboard() {
         background: T.bg,
         color: T.text,
         fontFamily: "system-ui, -apple-system, 'Helvetica Neue', sans-serif",
-        transition: anim ? 'background 0.4s, color 0.3s' : 'none',
+        transition: anim ? 'color 0.3s ease' : 'none',
       }}
     >
       {/* ─── Header ─── */}
@@ -993,15 +1108,19 @@ function Dashboard() {
           position: 'sticky',
           top: 0,
           zIndex: 100,
-          background: T.headerBg,
+          background: grad
+            ? `linear-gradient(90deg, ${T.headerBg}, ${T.headerBg})`
+            : T.headerBg,
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           borderBottom: `1px solid ${T.border}`,
+          borderBottomColor: grad ? `${T.accent}28` : T.border,
           padding: '14px 24px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 16,
+          transition: anim ? 'border-color 0.3s, background 0.3s' : 'none',
         }}
       >
         <div>
@@ -1011,25 +1130,21 @@ function Dashboard() {
               fontWeight: 800,
               fontSize: 17,
               letterSpacing: '-0.4px',
-              color: T.text,
-              background: `linear-gradient(90deg, ${T.text}, ${T.accent})`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
+              color: T.accent,
             }}
           >
-            {profile.name || 'AW Training Hub'}
+            Burr&apos;s Training Hub
           </div>
           <div
             style={{
               fontSize: 10,
-              color: T.textDim,
+              color: T.textMuted,
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
               marginTop: 2,
             }}
           >
-            Training Hub
+            {profile.name ? profile.name : 'Dashboard'}
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1228,10 +1343,12 @@ function Dashboard() {
                       style={{
                         height: '100%',
                         width: `${todayComp.pct}%`,
-                        background: `linear-gradient(90deg, ${T.accent}, ${T.accent}cc)`,
+                        background: grad
+                          ? `linear-gradient(90deg, ${T.accent}, ${T.accent}99)`
+                          : T.accent,
                         borderRadius: 3,
                         transition: anim ? 'width 0.6s cubic-bezier(0.4,0,0.2,1)' : 'none',
-                        boxShadow: `0 0 8px ${T.accent}60`,
+                        boxShadow: grad ? `0 0 8px ${T.accent}60` : 'none',
                       }}
                     />
                   </div>
@@ -1529,8 +1646,8 @@ function Dashboard() {
                             height: '100%',
                             width: `${comp.pct}%`,
                             background: comp.pct >= 80
-                              ? `linear-gradient(90deg, ${T.green}, ${T.green}cc)`
-                              : T.accent,
+                              ? (grad ? `linear-gradient(90deg, ${T.green}, ${T.green}99)` : T.green)
+                              : (grad ? `linear-gradient(90deg, ${T.accent}, ${T.accent}99)` : T.accent),
                             transition: anim ? 'width 0.5s cubic-bezier(0.4,0,0.2,1)' : 'none',
                           }}
                         />
@@ -2719,6 +2836,11 @@ function Dashboard() {
                   label: 'Glassmorphism',
                   desc: 'Blurred, translucent card surfaces',
                 },
+                {
+                  key: 'gradients' as keyof AppSettings,
+                  label: 'Gradient Accents',
+                  desc: 'Subtle gradient fills on progress bars and buttons',
+                },
               ].map((opt) => {
                 const val = settings[opt.key] as boolean
                 return (
@@ -2779,6 +2901,61 @@ function Dashboard() {
                   </div>
                 )
               })}
+
+              {/* Custom Accent Color */}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '12px 0',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 13, color: T.text, fontWeight: 600 }}>
+                    Custom Accent Color
+                  </div>
+                  <div style={{ fontSize: 11, color: T.textMuted, marginTop: 2 }}>
+                    Override the theme accent — leave blank to use theme default
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                  <input
+                    type="color"
+                    value={settings.customAccent || T.accent}
+                    onChange={(e) =>
+                      setSettings((prev) => ({ ...prev, customAccent: e.target.value }))
+                    }
+                    style={{
+                      width: 36,
+                      height: 28,
+                      borderRadius: 7,
+                      border: `1px solid ${T.border}`,
+                      background: 'transparent',
+                      cursor: 'pointer',
+                      padding: 2,
+                    }}
+                  />
+                  {settings.customAccent && (
+                    <button
+                      onClick={() =>
+                        setSettings((prev) => ({ ...prev, customAccent: '' }))
+                      }
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: 6,
+                        border: `1px solid ${T.border}`,
+                        background: T.surfaceAlt,
+                        color: T.textSec,
+                        fontSize: 11,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Widget Visibility */}
